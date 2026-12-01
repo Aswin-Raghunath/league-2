@@ -303,8 +303,9 @@
   }
   /* lighter motion on phones: quick fade, no row-by-row stagger, no endless animations */
   @media (max-width:640px), (pointer:coarse) {
-    #app.enter > *, #app.enter tr { animation-duration:.2s !important; animation-delay:0s !important; }
-    tr.top4 td:first-child, .shield, .bdg, .form span:last-child, header h1, header p { animation:none !important; }
+    #app.enter > *:not(.shield):not(.champ) { animation-duration:.2s !important; animation-delay:0s !important; }
+    #app.enter tr { animation-duration:.2s !important; animation-delay:0s !important; }
+    tr.top4 td:first-child, .bdg, .form span:last-child, header h1, header p { animation:none !important; }
   }
 
 
@@ -354,6 +355,49 @@
     header h1 { font-size:20px; }
     nav button { padding:8px 13px; font-size:12px; margin:8px 2px; }
     .card { border-radius:20px; }
+  }
+
+  /* ===== POP ANIMATIONS (play when a tab opens): Standings, Golden Boot, Golden Glove, Shield winners, Champions ===== */
+  @keyframes popIn  { 0% { opacity:0; transform:scale(.7); } 60% { opacity:1; transform:scale(1.05); } 100% { opacity:1; transform:scale(1); } }
+  @keyframes popBig { 0% { opacity:0; transform:scale(.4); } 55% { opacity:1; transform:scale(1.14); } 78% { transform:scale(.97); } 100% { opacity:1; transform:scale(1); } }
+  .brow { animation:none; }
+  .champ { animation: glow 2s ease-in-out infinite alternate; }
+  #app.enter table.popt tr { animation: popIn .45s cubic-bezier(.2,1.3,.4,1) both; }
+  #app.enter table.popt tr:nth-child(2) { animation-delay:0.04s; }
+  #app.enter table.popt tr:nth-child(3) { animation-delay:0.08s; }
+  #app.enter table.popt tr:nth-child(4) { animation-delay:0.12s; }
+  #app.enter table.popt tr:nth-child(5) { animation-delay:0.16s; }
+  #app.enter table.popt tr:nth-child(6) { animation-delay:0.20s; }
+  #app.enter table.popt tr:nth-child(7) { animation-delay:0.24s; }
+  #app.enter table.popt tr:nth-child(8) { animation-delay:0.28s; }
+  #app.enter table.popt tr:nth-child(9) { animation-delay:0.32s; }
+  #app.enter table.popt tr:nth-child(10) { animation-delay:0.36s; }
+  #app.enter table.popt tr:nth-child(11) { animation-delay:0.40s; }
+  #app.enter table.popt tr:nth-child(12) { animation-delay:0.44s; }
+  #app.enter table.popt tr.lead { animation-name: popBig; animation-duration:.7s; }
+  #app.enter .brow { animation: popIn .45s cubic-bezier(.2,1.3,.4,1) both; }
+  #app.enter .brow:nth-child(1) { animation-delay:0.05s; }
+  #app.enter .brow:nth-child(2) { animation-delay:0.10s; }
+  #app.enter .brow:nth-child(3) { animation-delay:0.14s; }
+  #app.enter .brow:nth-child(4) { animation-delay:0.18s; }
+  #app.enter .brow:nth-child(5) { animation-delay:0.23s; }
+  #app.enter .brow:nth-child(6) { animation-delay:0.27s; }
+  #app.enter .brow:nth-child(7) { animation-delay:0.32s; }
+  #app.enter .brow:nth-child(8) { animation-delay:0.36s; }
+  #app.enter .brow:nth-child(9) { animation-delay:0.41s; }
+  #app.enter .brow:nth-child(10) { animation-delay:0.45s; }
+  #app.enter .brow:nth-child(11) { animation-delay:0.50s; }
+  #app.enter .brow:nth-child(12) { animation-delay:0.55s; }
+  #app.enter .brow:nth-child(13) { animation-delay:0.59s; }
+  #app.enter .brow:nth-child(14) { animation-delay:0.64s; }
+  #app.enter .brow:nth-child(15) { animation-delay:0.68s; }
+  #app.enter .brow.first { animation-name: popBig; animation-duration:.7s; animation-delay:.05s; }
+  #app.enter .shield, #app.enter .champ { animation: popBig .8s cubic-bezier(.2,1.4,.4,1) .15s both, glow 2s .95s ease-in-out infinite alternate; }
+  @media (max-width:640px), (pointer:coarse) {
+    #app.enter table.popt tr, #app.enter .brow { animation-duration:.32s !important; animation-delay:0s !important; }
+    #app.enter table.popt tr.lead, #app.enter .brow.first { animation-duration:.55s !important; animation-delay:.08s !important; }
+    .shield, .champ { animation:none; }
+    #app.enter .shield, #app.enter .champ { animation: popBig .6s cubic-bezier(.2,1.4,.4,1) .1s both; }
   }
 </style>
 </head>
@@ -780,23 +824,45 @@
     return html + "</div></div>";
   }
 
-    function pageStandings() {
+  // =============== TEAM GOALS: most scored, most conceded ===============
+  function goalsTable(rows, title, key, label) {
+    const list = rows.slice().sort(function (a, b) { return b[key] - a[key] || a.name.localeCompare(b.name); });
+    let html = "<div class='card scroll'><h3>" + title + "</h3><table class='std popt'><tr><th>#</th><th class='left'>Team</th><th>" + label + "</th><th>Per game</th></tr>";
+    let rank = 0, prev = null;
+    list.forEach(function (r, i) {
+      if (r[key] !== prev) { rank = i + 1; prev = r[key]; }
+      html += "<tr class='" + (key === "gf" && rank === 1 ? "top4 lead" : "") + "'><td>" + rank + "</td>" +
+        "<td class='left'>" + crest(r.code, "sm") + "<a class='tl' onclick=\"openTeam('" + r.code + "')\">" + tn(r.code) + "</a></td>" +
+        "<td class='pts'>" + r[key] + "</td><td>" + (r.played ? (r[key] / r.played).toFixed(1) : "-") + "</td></tr>";
+    });
+    return html + "</table></div>";
+  }
+  function goalsTables(rows) {
+    if (!rows.some(function (r) { return r.played > 0; })) { return ""; }
+    const best = rows.slice().sort(function (a, b) { return a.ga - b.ga || a.name.localeCompare(b.name); })[0];
+    return goalsTable(rows, "⚽ Most goals scored", "gf", "Scored") +
+           goalsTable(rows, "🧱 Most goals conceded", "ga", "Conceded") +
+           "<p class='legend'>Best defence so far: " + best.name + " (" + best.ga + " conceded).</p>";
+  }
+
+  function pageStandings() {
     const rows = buildStandings();
     const badges = computeBadges(rows);
     const done = rows.every(function (r) { return r.played === ROUNDS; });
     let html = "";
     if (done) { html += "<div class='shield'>🛡️ League Shield winners: " + rows[0].name + "</div>"; }
-    html += "<div class='card scroll'><table class='std'><tr><th>#</th><th class='left'>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th class='hm'>GF</th><th class='hm'>GA</th><th>GD</th><th>Pts</th><th class='hm'>Form</th></tr>";
+    html += "<div class='card scroll'><table class='std popt'><tr><th>#</th><th class='left'>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th class='hm'>GF</th><th class='hm'>GA</th><th>GD</th><th>Pts</th><th class='hm'>Form</th></tr>";
     rows.forEach(function (r, i) {
       const gd = r.gf - r.ga;
       const form = r.form.slice(-5).map(function (f) { return "<span class='" + f + "'>" + f + "</span>"; }).join("");
-      html += "<tr class='" + (i < CUR.playoffTeams ? "top4" : "") + "'><td>" + (i + 1) + "</td>" +
+      html += "<tr class='" + (i < CUR.playoffTeams ? "top4" : "") + (i === 0 && rows[0].played > 0 ? " lead" : "") + "'><td>" + (i + 1) + "</td>" +
         "<td class='left'>" + crest(r.code) + "<a class='tl' onclick=\"openTeam('" + r.code + "')\">" + tn(r.code) + "</a>" + (i === 0 ? " 🛡️" : "") + badgeIcons(badges[r.code]) + "</td>" +
         "<td>" + r.played + "</td><td>" + r.won + "</td><td>" + r.drawn + "</td><td>" + r.lost + "</td>" +
         "<td class='hm'>" + r.gf + "</td><td class='hm'>" + r.ga + "</td><td>" + (gd > 0 ? "+" + gd : gd) + "</td>" +
         "<td class='pts'>" + r.points + "</td><td class='form hm'>" + form + "</td></tr>";
     });
     html += "</table></div><p class='legend'>Blue bar = playoff places (top " + CUR.playoffTeams + "). 1st place after " + ROUNDS + " rounds wins the League Shield. Ties are split by goal difference, then goals scored. Hover over a badge to see why it was awarded.</p>";
+    html += goalsTables(rows);
     html += awardsCard(rows, badges);
     return html;
   }
@@ -1228,11 +1294,11 @@
     if (!list.length) {
       html += "<p class='legend'>No saves logged yet. The race starts after the first match.</p>";
     } else {
-      html += "<table class='std'><tr><th>#</th><th class='left'>Goalkeeper</th><th class='left'>Team</th><th>Saves</th></tr>";
+      html += "<table class='std popt'><tr><th>#</th><th class='left'>Goalkeeper</th><th class='left'>Team</th><th>Saves</th></tr>";
       let rank = 0, prev = null;
       list.slice(0, 20).forEach(function (p, i) {
         if (p.saves !== prev) { rank = i + 1; prev = p.saves; }
-        html += "<tr class='" + (rank === 1 ? "top4" : "") + "'><td>" + (rank === 1 ? "🧤" : rank) + "</td>" +
+        html += "<tr class='" + (rank === 1 ? "top4 lead" : "") + "'><td>" + (rank === 1 ? "🧤" : rank) + "</td>" +
           "<td class='left'><b>" + esc(p.player) + "</b></td>" +
           "<td class='left'>" + crest(p.team, "sm") + tn(p.team) + "</td>" +
           "<td class='pts'>" + p.saves + "</td></tr>";
