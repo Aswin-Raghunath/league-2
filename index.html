@@ -433,6 +433,15 @@
     T1: "Red Star FC", T2: "Barcelona", T3: "Como", T4: "Paris Saint-Germain", T5: "Inter Milan",
     T6: "Real Madrid", T7: "Manchester City", T8: "Manchester United", T9: "AC Milan", T10: "Arsenal"
   };
+  // Season 3 (10 teams). T1 to T10 are in the owners' order.
+  const TEAMS_S3 = {
+    T1: "PSG", T2: "Liverpool", T3: "Manchester United", T4: "Barcelona", T5: "Borussia Dortmund",
+    T6: "Inter Milan", T7: "Roma", T8: "Como", T9: "Celtic", T10: "AC Milan"
+  };
+  const OWNERS_S3 = {
+    T1: "Adhin", T2: "Aadidev", T3: "Akshay", T4: "Aryan", T5: "Goutham",
+    T6: "Niranjan", T7: "Abhi", T8: "Riyas", T9: "Nivedh", T10: "Aswin"
+  };
   let teams = TEAMS_S1;      // the teams of the season being viewed
 
   let lastSig = "";
@@ -464,7 +473,7 @@
   // Logos are optional. Put a square PNG named like the "logo" file below in a folder called "logos"
   // next to index.html (example: logos/arsenal.png). Until a file exists, a coloured badge is shown.
   const TEAM_META = {
-    "liverpool":   { ini: "LIV", short: "Liverpool",  c1: "#c8102e", c2: "#ffffff" },
+    "liverpool":   { ini: "LIV", short: "Liverpool",  c1: "#c8102e", c2: "#ffffff", plate: true },
     "arsenal":     { ini: "ARS", short: "Arsenal",    c1: "#ef0107", c2: "#ffffff" },
     "psg":         { ini: "PSG", short: "PSG",        c1: "#004170", c2: "#da291c" },
     "barcelona":   { ini: "FCB", short: "Barcelona",  c1: "#a50044", c2: "#004d98" },
@@ -474,13 +483,17 @@
     "man-city":    { ini: "MCI", short: "Man City",   c1: "#6cabdd", c2: "#1c2c5b" },
     "red-star":    { ini: "RS",  short: "Red Star",   c1: "#c8102e", c2: "#ffffff", plate: true },
     "como":        { ini: "COM", short: "Como",       c1: "#005eb8", c2: "#ffffff", plate: true },
-    "ac-milan":    { ini: "ACM", short: "AC Milan",   c1: "#fb090b", c2: "#111111" }
+    "ac-milan":    { ini: "ACM", short: "AC Milan",   c1: "#fb090b", c2: "#111111" },
+    "borussia-dortmund": { ini: "BVB", short: "Dortmund", c1: "#fde100", c2: "#111111" },
+    "roma":        { ini: "ROM", short: "Roma",       c1: "#8e1f2f", c2: "#f0bc42" },
+    "celtic":      { ini: "CEL", short: "Celtic",     c1: "#0a7a3d", c2: "#ffffff" }
   };
   const NAME_SLUG = {
     "Liverpool": "liverpool", "Arsenal": "arsenal", "PSG": "psg", "Paris Saint-Germain": "psg",
     "Barcelona": "barcelona", "Real Madrid": "real-madrid", "Inter Milan": "inter-milan",
     "Man United": "man-united", "Manchester United": "man-united", "Man City": "man-city", "Manchester City": "man-city",
-    "Red Star FC": "red-star", "Como": "como", "AC Milan": "ac-milan"
+    "Red Star FC": "red-star", "Como": "como", "AC Milan": "ac-milan",
+    "Borussia Dortmund": "borussia-dortmund", "Roma": "roma", "Celtic": "celtic"
   };
   const logoOk = {};        // slugs whose logo file was found
   const logoSrc = {};       // the address where each logo was found
@@ -617,15 +630,42 @@
     ["T1-T3", "T2-T4", "T10-T5", "T6-T9", "T7-T8"]   // Round 18
   ];
 
+  // Season 3: 10 teams, 18 rounds. Every team plays 9 home and 9 away, never 3 home or 3 away in a row.
+  const SCHEDULE_S3 = [
+    ["T10-T1", "T2-T9", "T3-T8", "T4-T7", "T6-T5"],  // Round 1
+    ["T1-T4", "T5-T3", "T6-T2", "T7-T10", "T8-T9"],  // Round 2
+    ["T7-T1", "T8-T6", "T9-T5", "T10-T4", "T2-T3"],  // Round 3
+    ["T1-T2", "T3-T10", "T4-T9", "T5-T8", "T6-T7"],  // Round 4
+    ["T8-T1", "T9-T7", "T10-T6", "T2-T5", "T3-T4"],  // Round 5
+    ["T1-T3", "T4-T2", "T5-T10", "T6-T9", "T7-T8"],  // Round 6
+    ["T9-T1", "T8-T10", "T2-T7", "T3-T6", "T5-T4"],  // Round 7
+    ["T1-T5", "T4-T6", "T7-T3", "T2-T8", "T10-T9"],  // Round 8
+    ["T6-T1", "T7-T5", "T4-T8", "T3-T9", "T10-T2"],  // Round 9
+    ["T1-T6", "T5-T7", "T8-T4", "T9-T3", "T2-T10"],  // Round 10
+    ["T4-T1", "T3-T5", "T2-T6", "T10-T7", "T9-T8"],  // Round 11
+    ["T1-T9", "T10-T8", "T7-T2", "T6-T3", "T4-T5"],  // Round 12
+    ["T1-T10", "T9-T2", "T8-T3", "T7-T4", "T5-T6"],  // Round 13
+    ["T3-T1", "T2-T4", "T10-T5", "T9-T6", "T8-T7"],  // Round 14
+    ["T1-T7", "T6-T8", "T5-T9", "T4-T10", "T3-T2"],  // Round 15
+    ["T2-T1", "T10-T3", "T9-T4", "T8-T5", "T7-T6"],  // Round 16
+    ["T5-T1", "T6-T4", "T3-T7", "T8-T2", "T9-T10"],  // Round 17
+    ["T1-T8", "T7-T9", "T6-T10", "T5-T2", "T4-T3"]   // Round 18
+  ];
+
   // =============== SEASONS ===============
   const SEASONS = {
     1: { label: "Season 1", prefix: "", teams: TEAMS_S1, schedule: SCHEDULE_S1, rounds: 14, playoffTeams: 4, teamCount: 8, glove: false,
          tagline: "8 teams · home & away · 14 rounds · top 4 to the IPL-style playoffs" },
     2: { label: "Season 2", prefix: "S2-", teams: TEAMS_S2, schedule: SCHEDULE_S2, rounds: 18, playoffTeams: 6, teamCount: 10, glove: true,
+         tagline: "10 teams · home & away · 18 rounds · top 6 to the IPL-style playoffs" },
+    3: { label: "Season 3", prefix: "S3-", teams: TEAMS_S3, schedule: SCHEDULE_S3, rounds: 18, playoffTeams: 6, teamCount: 10, glove: true, owners: OWNERS_S3,
          tagline: "10 teams · home & away · 18 rounds · top 6 to the IPL-style playoffs" }
   };
-  let SEASON = 2;
-  try { const sv = Number(localStorage.getItem("season")); if (SEASONS[sv]) { SEASON = sv; } } catch (e) {}
+  let SEASON = 3;      // newest season opens first
+  try { const sv = Number(localStorage.getItem("seasonPick3")); if (SEASONS[sv]) { SEASON = sv; } } catch (e) {}
+  function ownerName(code) {
+    return (squads[code] && squads[code].owner) || (CUR.owners && CUR.owners[code]) || "";
+  }
   let CUR = SEASONS[SEASON];
   let ROUNDS = CUR.rounds;
   teams = CUR.teams;
@@ -642,7 +682,7 @@
   function setSeason(n) {
     if (!SEASONS[n] || n === SEASON) { return; }
     SEASON = n; CUR = SEASONS[n]; ROUNDS = CUR.rounds; teams = CUR.teams;
-    try { localStorage.setItem("season", String(n)); } catch (e) {}
+    try { localStorage.setItem("seasonPick3", String(n)); } catch (e) {}
     currentRound = 0; currentTeam = "T1"; bootTeam = "T1"; statTeam = "all";
     if (currentTab === "Team" || (currentTab === "Golden Glove" && !CUR.glove)) { currentTab = "Standings"; }
     gloveTeam = "T1";
@@ -1038,12 +1078,12 @@
       const list = playerList(s.players);
       html += "<div class='card'><h3>" + crest(code) + teams[code] + "</h3>";
       if (isAdmin) {
-        html += "<label class='legend'>Owner name</label><input id='own-" + code + "' value=\"" + esc(s.owner) + "\">" +
+        html += "<label class='legend'>Owner name</label><input id='own-" + code + "' value=\"" + esc(ownerName(code)) + "\">" +
                 "<label class='legend'>Players (one per line, " + list.length + " now)</label>" +
                 "<textarea id='pl-" + code + "' rows='12'>" + esc(s.players) + "</textarea>" +
                 "<p><button class='btn' onclick=\"saveSquad('" + code + "')\">Save squad</button></p>";
       } else {
-        html += "<p class='owner'>Owner: <b style='color:var(--text)'>" + (s.owner ? esc(s.owner) : "TBA") + "</b></p>";
+        html += "<p class='owner'>Owner: <b style='color:var(--text)'>" + (ownerName(code) ? esc(ownerName(code)) : "TBA") + "</b></p>";
         if (list.length) {
           html += "<p class='legend'>" + list.length + " players</p><ol class='plist'>" +
                   list.map(function (p) { return "<li>" + esc(p) + goalTag(code, p) + "</li>"; }).join("") + "</ol>";
@@ -1230,7 +1270,7 @@
     let html = "<button class='btn out back' onclick=\"currentTab='Standings';render()\">← Back to standings</button>";
     html += "<div class='card thead'>" + crest(code, "big") + "<div>" +
       "<h2>" + teams[code] + " " + (pos === 0 ? "🛡️" : "") + bdg + "</h2>" +
-      "<div class='legend'>Owner: <b style='color:var(--text)'>" + (sq.owner ? esc(sq.owner) : "TBA") + "</b></div>" +
+      "<div class='legend'>Owner: <b style='color:var(--text)'>" + (ownerName(code) ? esc(ownerName(code)) : "TBA") + "</b></div>" +
       "<div class='form' style='margin-top:6px'>" + form + "</div></div></div>";
     html += "<div class='stats'>" + stat("Position", "#" + (pos + 1)) + stat("Points", row.points) + stat("Played", row.played) +
       stat("W-D-L", row.won + "-" + row.drawn + "-" + row.lost) + stat("Goals", row.gf + ":" + row.ga) + stat("Goal diff", (gd > 0 ? "+" : "") + gd) + "</div>";
